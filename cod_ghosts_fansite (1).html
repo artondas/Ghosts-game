@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GHOSTS — Call of Duty Fan Site</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --clr-bg: #050608;
+    --clr-panel: #0b0d10;
+    --clr-border: #1a1f28;
+    --clr-accent: #c8a84b;
+    --clr-accent2: #e63434;
+    --clr-text: #c8cdd5;
+    --clr-muted: #555d6b;
+    --clr-skull: #1e2430;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--clr-bg);
+    color: var(--clr-text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 48px;
+    height: 64px;
+    background: rgba(5,6,8,0.92);
+    border-bottom: 1px solid var(--clr-border);
+    backdrop-filter: blur(8px);
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 4px;
+    color: var(--clr-accent);
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 36px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--clr-muted);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--clr-accent); }
+
+  .nav-badge {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--clr-accent2);
+    letter-spacing: 1px;
+    border: 1px solid var(--clr-accent2);
+    padding: 4px 10px;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding-top: 64px;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(200,168,75,0.04) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 80% at 80% 20%, rgba(230,52,52,0.05) 0%, transparent 60%),
+      linear-gradient(180deg, #050608 0%, #08090d 50%, #050608 100%);
+  }
+
+  .hero-lines {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(200,168,75,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200,168,75,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 90% 80% at 50% 50%, black 30%, transparent 80%);
+  }
+
+  .hero-skull {
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    opacity: 0.03;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    max-width: 900px;
+    padding: 0 24px;
+    animation: fadeUp 1.2s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-eyebrow {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 5px;
+    color: var(--clr-accent);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    animation: fadeUp 1.2s 0.1s ease both;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(90px, 18vw, 200px);
+    line-height: 0.85;
+    letter-spacing: 8px;
+    color: #fff;
+    text-shadow: 0 0 80px rgba(200,168,75,0.08);
+    animation: fadeUp 1.2s 0.2s ease both;
+  }
+
+  .hero-title span { color: var(--clr-accent); }
+
+  .hero-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: var(--clr-muted);
+    margin-top: 32px;
+    animation: fadeUp 1.2s 0.35s ease both;
+  }
+
+  .hero-cta {
+    margin-top: 52px;
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeUp 1.2s 0.5s ease both;
+  }
+
+  .btn-primary {
+    background: var(--clr-accent);
+    color: #050608;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 3px;
+    padding: 14px 40px;
+    text-decoration: none;
+    display: inline-block;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .btn-primary:hover { background: #fff; }
+
+  .btn-ghost {
+    border: 1px solid var(--clr-border);
+    color: var(--clr-muted);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    padding: 14px 32px;
+    text-decoration: none;
+    display: inline-block;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .btn-ghost:hover { border-color: var(--clr-muted); color: var(--clr-text); }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    animation: fadeUp 1.2s 0.8s ease both;
+  }
+
+  .hero-scroll span {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--clr-muted);
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 48px;
+    background: linear-gradient(to bottom, var(--clr-accent), transparent);
+    animation: scrollPulse 2s infinite;
+  }
+
+  @keyframes scrollPulse {
+    0%,100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.1); }
+  }
+
+  /* SECTION STYLES */
+  section {
+    padding: 100px 48px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--clr-accent);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-label::before {
+    content: '';
+    width: 32px;
+    height: 1px;
+    background: var(--clr-accent);
+    display: block;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(40px, 6vw, 72px);
+    letter-spacing: 4px;
+    color: #fff;
+    line-height: 1;
+    margin-bottom: 48px;
+  }
+
+  /* DIVIDER */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--clr-border);
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* STORY */
+  .story-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: start;
+  }
+
+  .story-text p {
+    color: var(--clr-muted);
+    font-size: 17px;
+    line-height: 1.8;
+    margin-bottom: 20px;
+  }
+
+  .story-text p strong { color: var(--clr-text); font-weight: 600; }
+
+  .story-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--clr-border);
+  }
+
+  .stat-item {
+    background: var(--clr-panel);
+    padding: 28px 32px;
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+  }
+
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    color: var(--clr-accent);
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+
+  .stat-desc {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--clr-muted);
+    text-transform: uppercase;
+  }
+
+  /* OPERATORS */
+  .operators-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 2px;
+    background: var(--clr-border);
+    margin-top: 8px;
+  }
+
+  .operator-card {
+    background: var(--clr-panel);
+    padding: 32px 28px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.25s;
+    cursor: default;
+  }
+
+  .operator-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 0;
+    background: var(--clr-accent);
+    transition: height 0.3s ease;
+  }
+
+  .operator-card:hover { background: #0f1219; }
+  .operator-card:hover::before { height: 100%; }
+
+  .op-callsign {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--clr-accent);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+
+  .op-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    color: #fff;
+    margin-bottom: 12px;
+  }
+
+  .op-desc {
+    font-size: 14px;
+    color: var(--clr-muted);
+    line-height: 1.6;
+  }
+
+  .op-tag {
+    display: inline-block;
+    margin-top: 16px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    padding: 4px 10px;
+    border: 1px solid var(--clr-border);
+    color: var(--clr-muted);
+    text-transform: uppercase;
+  }
+
+  .op-tag.red { border-color: var(--clr-accent2); color: var(--clr-accent2); }
+
+  /* MISSIONS */
+  .missions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: var(--clr-border);
+  }
+
+  .mission-row {
+    background: var(--clr-panel);
+    padding: 24px 32px;
+    display: grid;
+    grid-template-columns: 64px 1fr auto;
+    align-items: center;
+    gap: 24px;
+    transition: background 0.2s;
+    cursor: default;
+  }
+
+  .mission-row:hover { background: #0d1016; }
+
+  .mission-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--clr-border);
+    line-height: 1;
+    user-select: none;
+  }
+
+  .mission-info h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .mission-info p {
+    font-size: 13px;
+    color: var(--clr-muted);
+  }
+
+  .mission-diff {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 6px 14px;
+    text-transform: uppercase;
+  }
+
+  .diff-hard { border: 1px solid var(--clr-accent2); color: var(--clr-accent2); }
+  .diff-medium { border: 1px solid var(--clr-accent); color: var(--clr-accent); }
+  .diff-normal { border: 1px solid var(--clr-border); color: var(--clr-muted); }
+
+  /* MULTIPLAYER */
+  .mp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    background: var(--clr-border);
+  }
+
+  .mp-card {
+    background: var(--clr-panel);
+    padding: 36px 28px;
+    position: relative;
+  }
+
+  .mp-card.featured {
+    grid-column: span 2;
+    border-top: 2px solid var(--clr-accent);
+  }
+
+  .mp-icon {
+    font-size: 10px;
+    font-family: 'Share Tech Mono', monospace;
+    letter-spacing: 3px;
+    color: var(--clr-accent);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mp-icon::before {
+    content: '';
+    width: 20px;
+    height: 1px;
+    background: var(--clr-accent);
+  }
+
+  .mp-card h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    color: #fff;
+    margin-bottom: 12px;
+  }
+
+  .mp-card p {
+    font-size: 15px;
+    color: var(--clr-muted);
+    line-height: 1.7;
+  }
+
+  /* QUOTE BANNER */
+  .quote-banner {
+    padding: 80px 48px;
+    background: var(--clr-panel);
+    border-top: 1px solid var(--clr-border);
+    border-bottom: 1px solid var(--clr-border);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .quote-banner::before {
+    content: '"';
+    position: absolute;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 400px;
+    color: rgba(200,168,75,0.03);
+    top: -60px;
+    left: 50%;
+    transform: translateX(-50%);
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .quote-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(28px, 5vw, 52px);
+    letter-spacing: 3px;
+    color: #fff;
+    max-width: 900px;
+    margin: 0 auto 24px;
+    line-height: 1.1;
+    position: relative;
+  }
+
+  .quote-text em { color: var(--clr-accent); font-style: normal; }
+
+  .quote-src {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--clr-muted);
+    text-transform: uppercase;
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 48px;
+    border-top: 1px solid var(--clr-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 1200px;
+    margin: 0 auto;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 4px;
+    color: var(--clr-muted);
+  }
+
+  .footer-note {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--clr-border);
+    text-align: center;
+  }
+
+  .footer-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--clr-muted);
+  }
+
+  /* HERO IMAGE */
+  .hero-image {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .hero-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    opacity: 0.18;
+    filter: grayscale(60%) contrast(1.2);
+  }
+
+  /* OPERATOR IMAGES */
+  .op-img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    object-position: center top;
+    filter: grayscale(40%) contrast(1.1);
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  /* GALLERY */
+  .gallery {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 48px 100px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    background: var(--clr-border);
+  }
+
+  .gallery-item {
+    position: relative;
+    overflow: hidden;
+    background: var(--clr-panel);
+    aspect-ratio: 16/9;
+  }
+
+  .gallery-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(30%) contrast(1.1);
+    transition: transform 0.4s ease, filter 0.4s ease;
+    display: block;
+  }
+
+  .gallery-item:hover img {
+    transform: scale(1.05);
+    filter: grayscale(0%) contrast(1.05);
+  }
+
+  .gallery-cap {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 10px 14px;
+    background: linear-gradient(to top, rgba(5,6,8,0.9), transparent);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--clr-muted);
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 768px) {
+    .gallery { grid-template-columns: 1fr; padding: 0 20px 60px; }
+    .op-img { height: 120px; }
+  }
+
+  /* ANIMATIONS */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 0 20px; }
+    .nav-links { display: none; }
+    section { padding: 64px 20px; }
+    .story-grid { grid-template-columns: 1fr; gap: 40px; }
+    .mp-grid { grid-template-columns: 1fr; }
+    .mp-card.featured { grid-column: span 1; }
+    .mission-row { grid-template-columns: 48px 1fr; }
+    .mission-diff { display: none; }
+    footer { padding: 32px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nav-logo">COD:GHOSTS</a>
+  <ul class="nav-links">
+    <li><a href="#story">История</a></li>
+    <li><a href="#operators">Операторы</a></li>
+    <li><a href="#missions">Миссии</a></li>
+    <li><a href="#multiplayer">Мультиплеер</a></li>
+  </ul>
+  <div class="nav-badge">2013 • INFINITY WARD</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" style="max-width:none; padding:0;">
+  <div class="hero-bg"></div>
+  <div class="hero-image">
+    <img src="https://wallpapercave.com/wp/wp1924800.jpg" alt="Call of Duty Ghosts soldiers">
+  </div>
+  <div class="hero-lines"></div>
+
+  <svg class="hero-skull" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="100" cy="85" rx="70" ry="65" fill="white"/>
+    <ellipse cx="72" cy="80" rx="20" ry="22" fill="black"/>
+    <ellipse cx="128" cy="80" rx="20" ry="22" fill="black"/>
+    <rect x="70" y="140" width="60" height="12" rx="2" fill="white"/>
+    <rect x="75" y="135" width="10" height="20" rx="1" fill="black"/>
+    <rect x="95" y="135" width="10" height="20" rx="1" fill="black"/>
+    <rect x="115" y="135" width="10" height="20" rx="1" fill="black"/>
+    <ellipse cx="100" cy="115" rx="18" ry="8" fill="black"/>
+    <rect x="85" y="108" width="30" height="4" rx="2" fill="white"/>
+  </svg>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">Call of Duty</p>
+    <h1 class="hero-title">G<span>HO</span>STS</h1>
+    <p class="hero-sub">// 2013 · INFINITY WARD · ФЕДЕРАЦИЯ ПРОТИВ ПРИЗРАКОВ //</p>
+    <div class="hero-cta">
+      <a href="#story" class="btn-primary">Начать</a>
+      <a href="#missions" class="btn-ghost">Список миссий</a>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <span>SCROLL</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- STORY -->
+<section id="story">
+  <p class="section-label reveal">Сюжет</p>
+  <h2 class="section-title reveal">Десять лет после</h2>
+  <div class="story-grid">
+    <div class="story-text reveal">
+      <p>Мощнейшее кинетическое орудие — <strong>ОДЕН</strong> — уничтожило половину Соединённых Штатов. Бывшие союзники объединились в <strong>Федерацию</strong> и наступают на ослабленную Америку с юга.</p>
+      <p>Последней надеждой остаётся засекреченный отряд <strong>«Призраков»</strong> — безликие солдаты в масках, о которых ходят только легенды. Логан и Хеш Уокеры, потеряв отца, вступают в их ряды.</p>
+      <p>Война — не за территорию. Война — за выживание народа. И у Призраков есть одно правило: <strong>нет имён. Нет лиц. Только миссия.</strong></p>
+    </div>
+    <div class="story-stats reveal">
+      <div class="stat-item">
+        <div class="stat-num">18</div>
+        <div class="stat-desc">Миссий одиночной<br>кампании</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">27</div>
+        <div class="stat-desc">Карт<br>мультиплеера</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">4</div>
+        <div class="stat-desc">Режима<br>Вторжения</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" style="color:var(--clr-accent2);">1</div>
+        <div class="stat-desc">Верный пёс<br>по имени Райли</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- OPERATORS -->
+<section id="operators" style="padding-bottom: 0;">
+  <p class="section-label reveal">Состав отряда</p>
+  <h2 class="section-title reveal">Призраки</h2>
+</section>
+<div style="max-width:1200px; margin:0 auto; padding:0 48px 100px;">
+  <div class="operators-grid reveal">
+    <div class="operator-card">
+      <img class="op-img" src="https://static.wikia.nocookie.net/callofduty/images/4/45/Logan_Walker_Ghosts.png" alt="Logan Walker" onerror="this.style.display='none'">
+      <p class="op-callsign">// Позывной: Призрак //</p>
+      <h3 class="op-name">Логан Уокер</h3>
+      <p class="op-desc">Протагонист. Молчалив, но смертоносен. Выживает там, где другие сдаются. Вступает в Призраков вслед за братом.</p>
+      <span class="op-tag">Главный герой</span>
+    </div>
+    <div class="operator-card">
+      <p class="op-callsign">// Позывной: Хеш //</p>
+      <h3 class="op-name">Дэвид Уокер</h3>
+      <p class="op-desc">Старший брат Логана. Тактик и лидер. Обучает брата боевому мастерству с детства. Сердце отряда.</p>
+      <span class="op-tag">Командир</span>
+    </div>
+    <div class="operator-card">
+      <p class="op-callsign">// Позывной: Маверик //</p>
+      <h3 class="op-name">Элиас Уокер</h3>
+      <p class="op-desc">Отец братьев. Основатель Призраков. Ветеран специальных операций. Его смерть становится точкой невозврата.</p>
+      <span class="op-tag">Основатель</span>
+    </div>
+    <div class="operator-card">
+      <p class="op-callsign">// Позывной: Мерик //</p>
+      <h3 class="op-name">Томас Мерик</h3>
+      <p class="op-desc">Командир Призраков после гибели Элиаса. Закалённый ветеран. Не терпит потерь в своём отряде.</p>
+      <span class="op-tag">Лидер отряда</span>
+    </div>
+    <div class="operator-card">
+      <img class="op-img" src="https://i.pinimg.com/736x/e0/2b/c1/e02bc1c59a94c3d5d2b54a2e7c4fe44b.jpg" alt="Keegan Russ" onerror="this.style.display='none'">
+      <p class="op-callsign">// Позывной: Киган //</p>
+      <h3 class="op-name">Киган П. Росс</h3>
+      <p class="op-desc">Снайпер и разведчик отряда Призраков. Хладнокровный профессионал с безупречной точностью. Работает в тени — пока враг не упадёт.</p>
+      <span class="op-tag">Снайпер · Призрак</span>
+    </div>
+    <div class="operator-card">
+      <img class="op-img" src="https://i.pinimg.com/736x/8d/dc/1f/8ddc1f3b3c0cd8fc8bf1eed3e6e7c5a7.jpg" alt="Gabriel Rorke" onerror="this.style.display='none'">
+      <p class="op-callsign">// Антагонист //</p>
+      <h3 class="op-name">Габриэль Т. Рорк</h3>
+      <p class="op-desc">Бывший Призрак. Предал отряд ради Федерации. Наводит ужас как на врагов, так и на союзников. Живая легенда, ставшая чудовищем.</p>
+      <span class="op-tag red">Антагонист</span>
+    </div>
+    <div class="operator-card">
+      <img class="op-img" src="https://i.pinimg.com/736x/5e/93/5e/5e935e3a3c9f6e75cf0a2d8bc5a8c7f1.jpg" alt="Riley the dog" onerror="this.style.display='none'">
+      <p class="op-callsign">// Боевая единица //</p>
+      <h3 class="op-name">Райли</h3>
+      <p class="op-desc">Немецкая овчарка. Первый боевой пёс в истории CoD. Беспрекословно выполняет приказы, спасает жизни бойцов и крадёт сердца игроков.</p>
+      <span class="op-tag">K9 · Элита</span>
+    </div>
+  </div>
+</div>
+
+<!-- QUOTE BANNER -->
+<div class="quote-banner">
+  <p class="quote-text">"Мы не армия. Мы не спецназ. Мы — <em>Призраки</em>."</p>
+  <p class="quote-src">— Элиас Уокер</p>
+</div>
+
+<!-- MISSIONS -->
+<section id="missions">
+  <p class="section-label reveal">Кампания</p>
+  <h2 class="section-title reveal">Ключевые миссии</h2>
+  <div class="missions-list reveal">
+    <div class="mission-row">
+      <div class="mission-num">01</div>
+      <div class="mission-info">
+        <h3>Ghost Stories</h3>
+        <p>Пролог. Братья Уокеры. Легенды о Призраках. Первый бой.</p>
+      </div>
+      <span class="mission-diff diff-normal">Пролог</span>
+    </div>
+    <div class="mission-row">
+      <div class="mission-num">04</div>
+      <div class="mission-info">
+        <h3>Struck Down</h3>
+        <p>Засада Федерации. Отряд теряет командира. День, который изменил всё.</p>
+      </div>
+      <span class="mission-diff diff-hard">Критическая</span>
+    </div>
+    <div class="mission-row">
+      <div class="mission-num">09</div>
+      <div class="mission-info">
+        <h3>Severed Ties</h3>
+        <p>Атака на орбитальный объект. Уничтожение ОДЕНа — или конец Призраков.</p>
+      </div>
+      <span class="mission-diff diff-hard">Переломная</span>
+    </div>
+    <div class="mission-row">
+      <div class="mission-num">13</div>
+      <div class="mission-info">
+        <h3>All or Nothing</h3>
+        <p>Рейд на авианосец. Рорк раскрыт. Время выбирать: жизнь или победа.</p>
+      </div>
+      <span class="mission-diff diff-medium">Важная</span>
+    </div>
+    <div class="mission-row">
+      <div class="mission-num">18</div>
+      <div class="mission-info">
+        <h3>The Ghost Killer</h3>
+        <p>Финал. Рорк. Правда о Призраках. Открытый конец, который обсуждают до сих пор.</p>
+      </div>
+      <span class="mission-diff diff-hard">Финал</span>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- GALLERY -->
+<section style="padding-bottom:0; max-width:1200px; margin:0 auto;">
+  <p class="section-label reveal">Галерея</p>
+  <h2 class="section-title reveal">Скриншоты</h2>
+</section>
+<div class="gallery reveal">
+  <div class="gallery-item">
+    <img src="https://i.ytimg.com/vi/4y5DwMCu4Og/maxresdefault.jpg" alt="COD Ghosts gameplay" onerror="this.src='https://wallpapercave.com/wp/wp1924800.jpg'">
+    <div class="gallery-cap">Кампания · США</div>
+  </div>
+  <div class="gallery-item">
+    <img src="https://wallpapercave.com/wp/wp1924806.jpg" alt="COD Ghosts wallpaper" onerror="this.style.display='none'">
+    <div class="gallery-cap">Федерация · Наступление</div>
+  </div>
+  <div class="gallery-item">
+    <img src="https://wallpapercave.com/wp/wp1924809.jpg" alt="COD Ghosts scene" onerror="this.style.display='none'">
+    <div class="gallery-cap">Призраки · В деле</div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- MULTIPLAYER -->
+<section id="multiplayer">
+  <p class="section-label reveal">Онлайн</p>
+  <h2 class="section-title reveal">Мультиплеер</h2>
+  <div class="mp-grid reveal">
+    <div class="mp-card featured">
+      <p class="mp-icon">Система прокачки</p>
+      <h3>Солдат, не класс</h3>
+      <p>Впервые в серии: вы создаёте солдата, а не выбираете класс. 6 очков на перки, оружие и снаряжение. Полная свобода в построении своего стиля игры. Мужские и женские персонажи, кастомные шевроны и эмблемы.</p>
+    </div>
+    <div class="mp-card">
+      <p class="mp-icon">Режимы</p>
+      <h3>Вторжение</h3>
+      <p>Asymmetric режим, где один игрок — монстр. Уничтожьте всех или станьте охотниками.</p>
+    </div>
+    <div class="mp-card">
+      <p class="mp-icon">Отличие</p>
+      <h3>Динамические карты</h3>
+      <p>Карты с разрушаемыми элементами и меняющимися зонами — каждый матч идёт иначе.</p>
+    </div>
+    <div class="mp-card">
+      <p class="mp-icon">Режим выживания</p>
+      <h3>Вымирание</h3>
+      <p>4 игрока против волн пришельцев. Бурите скважины, стройте укрепления, выживайте.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<footer>
+  <div class="footer-logo">CALL OF DUTY: GHOSTS</div>
+  <div class="footer-note">Фансайт · Не является официальным ресурсом Activision<br>Все права на игру принадлежат Activision / Infinity Ward</div>
+  <div class="footer-tag">©2013 · FAN SITE · 2025</div>
+</footer>
+
+<script>
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => {
+        entry.target.classList.add('visible');
+      }, 80);
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
